@@ -2,16 +2,17 @@
 
   <PropertyGroup>
       <OutputType>Library</OutputType>
-      <TargetFrameworks>net6.0;net48</TargetFrameworks>
+      <TargetFrameworks>net6.0;net48;net9.0</TargetFrameworks>
       <LangVersion>10</LangVersion>
       <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
       <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
       <IsPackable>true</IsPackable>
+      <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);CopyProjectReferencesToPackage</TargetsForTfmSpecificBuildOutput>
       
-      <Version>4.1.0</Version>
+      <Version>4.2.3</Version>
 
       <AssemblyName>AWS.Cryptography.EncryptionSDK</AssemblyName>
-      <PackageId>AWS.Cryptography.EncryptionSDK</PackageId>
+      <PackageId>TheBigPOS.AWS.Cryptography.EncryptionSDK</PackageId>
       <Title>AWS Encryption SDK for .NET</Title>
       <Description>The AWS Encryption SDK is a client-side encryption library designed to make it easy for everyone to encrypt and decrypt data using industry standards and best practices.</Description>
       <Authors>Amazon Web Services</Authors>
@@ -32,7 +33,7 @@
       <!-- TODO: manually upgraded to match the latest from MPL, is that reasonable? -->
       <PackageReference Include="DafnyRuntime" Version="4.9.0" />
       <PackageReference Include="BouncyCastle.Cryptography" Version="2.3.1" />
-      <ProjectReference Include="../../../mpl/AwsCryptographicMaterialProviders/runtimes/net/MPL.csproj" />
+      <ProjectReference Include="../../../mpl/AwsCryptographicMaterialProviders/runtimes/net/MPL.csproj" PrivateAssets="all" />
       <!--
         System.Collections.Immutable can be removed once dafny.msbuild is updated with
         https://github.com/dafny-lang/dafny.msbuild/pull/10 and versioned
@@ -44,6 +45,12 @@
       <Compile Include="Generated/**/*.cs" />
       <Compile Include="ImplementationFromDafny.cs" />
   </ItemGroup>
+  
+  <Target Name="CopyProjectReferencesToPackage" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <BuildOutputInPackage Include="@(ReferenceCopyLocalPaths-&gt;WithMetadataValue('ReferenceSourceTarget', 'ProjectReference'))" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <None Include=".\icon.png" Pack="true" PackagePath="" />
